@@ -21,6 +21,19 @@ jobs:
       - name: Extract V5 source archive
         run: unzip -o KhiyatYar_V5_Bluetooth_Printer.zip -d .
 
+      - name: Repair HTML file boundary
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/assets/tailoryaar/index.html")
+          data = p.read_text(encoding="utf-8")
+          end = data.lower().find("</html>")
+          if end < 0:
+              raise SystemExit("index.html has no closing </html> tag")
+          p.write_text(data[:end + len("</html>")] + "\\n", encoding="utf-8")
+          print("Removed text appended after the HTML document.")
+          PY
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
