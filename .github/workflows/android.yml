@@ -97,3 +97,5 @@ jobs:
           name: KhiyatYar-V5-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+# Rebuild with the official launcher icon configuration.
