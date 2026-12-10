@@ -17,6 +17,15 @@ nav = Path("github-overrides/navigation.js").read_text(encoding="utf-8")
 with appjs.open("a", encoding="utf-8") as f:
     f.write("\n\n" + nav + "\n")
 
+# Settings folders and details must behave as separate full-page views.
+js = appjs.read_text(encoding="utf-8")
+pattern = r"function showSettings\(which\)\{[^}]*\}"
+replacement = "function showSettings(which){const home=which==='home';Object.values(settingsViews).forEach(id=>$(id).hidden=true);$(settingsViews[which]||settingsViews.home).hidden=false;$('settingsHome').hidden=!home;document.getElementById('settings').classList.toggle('settings-subpage',!home);window.scrollTo(0,0)}"
+js, count = re.subn(pattern, lambda m: replacement, js, count=1)
+if count != 1:
+    raise SystemExit("Could not patch the settings page switcher.")
+appjs.write_text(js, encoding="utf-8")
+
 # Move the top bar slightly down, remove only its small brand logo,
 # enlarge the tailor-selected home logo, and enlarge each debtor's own balance.
 # Do not enlarge the aggregate total at #totalDebt.
@@ -26,7 +35,11 @@ styles = """
 .home-logo{width:92px;height:92px;overflow:hidden;border-radius:22px}
 .home-logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 #debtList .item-card p b{font-size:18px!important;font-weight:900;line-height:1.4;color:var(--ink)}
-.settings-detail:not([hidden]){display:block!important;position:static!important;inset:auto!important;width:100%!important;min-height:calc(100dvh - 100px);max-height:none!important;overflow:visible!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important}
+#settingsHome[hidden]{display:none!important}
+#settings.settings-subpage>.page-title{display:none!important}
+#settings.settings-subpage>.settings-detail:not([hidden]){display:block!important;position:relative!important;inset:auto!important;width:100%!important;min-height:calc(100dvh - 150px);max-height:none!important;height:auto!important;overflow:visible!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0 0 36px!important;margin:0!important}
+#settings.settings-subpage{min-height:calc(100dvh - 74px)}
+#settings.settings-subpage .settings-detail-head{margin-top:0;padding-top:4px}
 @media(max-width:700px){.topbar{height:76px;top:6px;margin-top:6px}.home-logo{width:82px;height:82px}}
 """
 with css.open("a", encoding="utf-8") as f:
