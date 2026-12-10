@@ -7,26 +7,9 @@ appjs = assets / "app.js"
 css = assets / "style.css"
 java = root / "app/src/main/java/com/omid/tailoryaar/MainActivity.java"
 
-# Put the approved sewing-machine app icon inside the WebView assets.
-icon = root / ".github/assets/khiyatyar-icon.png"
-if not icon.exists():
-    raise SystemExit("Approved launcher icon is missing: .github/assets/khiyatyar-icon.png")
-shutil.copyfile(icon, assets / "khiyatyar-icon.png")
-
-# Show the sewing-machine icon instead of the check mark in the top bar.
+# Preserve the tailor-selected logo in the home screen. The app launcher icon
+# remains separate and is never substituted for a tailor's own logo.
 js = appjs.read_text(encoding="utf-8")
-old = "$('logoMark').textContent=db.profile.logo?'✓':'خ';"
-new = "$('logoMark').innerHTML='<img src=\"khiyatyar-icon.png\" alt=\"\">';"
-if old not in js:
-    raise SystemExit("Could not locate the top-bar checkmark assignment.")
-js = js.replace(old, new, 1)
-old_home = "$('homeLogo').innerHTML=db.profile.logo?\x60<img src=\"\x24{db.profile.logo}\" style=\"width:100%;height:100%;object-fit:cover;border-radius:16px\">\x60:'خ';"
-new_home = "$('homeLogo').innerHTML=db.profile.logo?\x60<img src=\"\x24{db.profile.logo}\" style=\"width:100%;height:100%;object-fit:cover;border-radius:16px\">\x60:'<img src=\"khiyatyar-icon.png\" alt=\"\">';"
-if old_home in js:
-    js = js.replace(old_home, new_home, 1)
-else:
-    # Do not fail if the template literal has a different formatting; topbar icon is still patched.
-    print("Home-logo fallback not matched; leaving it unchanged.")
 appjs.write_text(js, encoding="utf-8")
 
 # Add navigation history and the JS entry point used by Android Back.
@@ -34,17 +17,17 @@ nav = Path("github-overrides/navigation.js").read_text(encoding="utf-8")
 with appjs.open("a", encoding="utf-8") as f:
     f.write("\n\n" + nav + "\n")
 
-# Header spacing, larger logo, larger total-debt number and full-page settings.
+# Move the top bar slightly down, remove only its small brand logo,
+# enlarge the tailor-selected home logo, and enlarge each debtor's own balance.
+# Do not enlarge the aggregate total at #totalDebt.
 styles = """
-.topbar{height:82px;padding-top:8px;padding-bottom:4px;top:0}
-.logo{overflow:hidden;padding:0}
-.logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.home-logo{overflow:hidden}
+.topbar{height:78px;top:8px;margin-top:8px}
+.brand .logo{display:none!important}
+.home-logo{width:92px;height:92px;overflow:hidden;border-radius:22px}
 .home-logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-#totalDebt{font-size:32px!important;font-weight:900;line-height:1.25}
-.debt-total{padding:19px 20px}
+#debtList .item-card p b{font-size:18px!important;font-weight:900;line-height:1.4;color:var(--ink)}
 .settings-detail:not([hidden]){display:block!important;position:static!important;inset:auto!important;width:100%!important;min-height:calc(100dvh - 100px);max-height:none!important;overflow:visible!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important}
-@media(max-width:700px){.topbar{height:80px;padding-top:8px}.logo{width:44px;height:44px}.home-logo{width:72px;height:72px}}
+@media(max-width:700px){.topbar{height:76px;top:6px;margin-top:6px}.home-logo{width:82px;height:82px}}
 """
 with css.open("a", encoding="utf-8") as f:
     f.write("\n" + styles + "\n")
