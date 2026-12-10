@@ -22,11 +22,12 @@ ui='''<div class="settings-detail" id="settingsTheme" hidden>
 <div class="settings-detail" id="settingsAppearance" hidden>
 <div class="settings-detail-head"><button class="soft" data-settings-home>→ بازگشت به تنظیمات</button><h2>آیکون و چیدمان</h2><p class="muted">این انتخاب‌ها مستقل از رنگ تم هستند.</p></div><div class="panel">
 <h3>سبک نمادها</h3><div class="choice-grid">
-<button class="choice-card" data-icon-style="classic"><span class="choice-symbol">✂️　👥　⚙️</span><b>کلاسیک</b><small>نمادهای رنگی و آشنا</small></button>
-<button class="choice-card" data-icon-style="outline"><span class="choice-symbol">◯　◇　⌘</span><b>خطی</b><small>ساده و ظریف</small></button>
-<button class="choice-card" data-icon-style="rounded"><span class="choice-symbol">●　▣　⬟</span><b>گرد و نرم</b><small>زمینه‌های گرد برای نمادها</small></button>
-<button class="choice-card" data-icon-style="filled"><span class="choice-symbol">⬤　▰　◆</span><b>توپر</b><small>نمادهای پر و برجسته</small></button>
-<button class="choice-card" data-icon-style="minimal"><span class="choice-symbol">⌂　＋　⋯</span><b>مینیمال</b><small>نمادهای خلوت و کم‌جزئیات</small></button></div>
+<button class="choice-card" data-icon-style="classic"><span class="choice-symbol">💳　👥　⚙️</span><b>کلاسیک</b><small>نمادهای اصلی و آشنا</small></button>
+<button class="choice-card" data-icon-style="cash"><span class="choice-symbol">💸　🧑‍🤝‍🧑　🔧</span><b>پولی و مدرن</b><small>نمادهای مالی و امروزی</small></button>
+<button class="choice-card" data-icon-style="colorful"><span class="choice-symbol">💰　🪡　🛠️</span><b>رنگی</b><small>نمادهای رنگی و متنوع</small></button>
+<button class="choice-card" data-icon-style="outline"><span class="choice-symbol">▱　♧　⚙</span><b>خطی</b><small>نمادهای ظریف و ساده</small></button>
+<button class="choice-card" data-icon-style="filled"><span class="choice-symbol">▰　⬤　◆</span><b>توپر</b><small>نمادهای پر و برجسته</small></button>
+<button class="choice-card" data-icon-style="minimal"><span class="choice-symbol">◇　＋　⌂</span><b>مینیمال</b><small>نمادهای خلوت و کم‌جزئیات</small></button></div>
 <h3 class="choice-heading">چیدمان صفحات</h3><div class="choice-grid">
 <button class="choice-card" data-layout-style="comfortable"><span class="layout-preview"><i></i><i></i><i></i></span><b>استاندارد</b><small>فاصله‌های متعادل</small></button>
 <button class="choice-card" data-layout-style="compact"><span class="layout-preview compact-preview"><i></i><i></i><i></i><i></i></span><b>فشرده</b><small>نمایش موارد بیشتر</small></button>
@@ -52,6 +53,34 @@ j=j.replace("$('saveTheme').onclick=()=>{db.theme=$('themeSelect').value;applyTh
 $('displayMode').onchange=e=>{db.displayMode=e.target.value;applyTheme();saveLocal();toast('حالت نمایش تغییر کرد')};
 document.querySelectorAll('[data-icon-style]').forEach(b=>b.addEventListener('click',()=>{db.iconStyle=b.dataset.iconStyle;applyTheme();saveLocal();loadSettings();toast('سبک نمادها تغییر کرد')}));
 document.querySelectorAll('[data-layout-style]').forEach(b=>b.addEventListener('click',()=>{db.layoutStyle=b.dataset.layoutStyle;applyTheme();saveLocal();loadSettings();toast('چیدمان تغییر کرد')}));""")
+# Replace the actual icon glyphs in app icon slots throughout the UI.
+j += r"""
+(function(){
+const maps={
+ classic:{},
+ cash:{'💳':'💸','👥':'🧑‍🤝‍🧑','🧵':'🪡','⚙️':'🔧','🖨️':'📠','💰':'💵','✓':'☑️','📅':'🗓️','🗑️':'❌','🔍':'🔎','📊':'📈','🏠':'🏡','📋':'🧾','📦':'📦','✂️':'🧷','➕':'💲','📞':'☎️'},
+ colorful:{'💳':'💰','👥':'👨‍👩‍👧‍👦','🧵':'🪡','⚙️':'🛠️','🖨️':'🖨️','💰':'💎','✓':'🌟','📅':'🌈','🗑️':'🧹','🔍':'🔭','📊':'📈','🏠':'🏡','📋':'📒','📦':'🎁','✂️':'✂️','➕':'⭐','📞':'📱'},
+ outline:{'💳':'▱','👥':'♧','🧵':'◉','⚙️':'⚙','🖨️':'▤','💰':'◇','✓':'✓','📅':'▦','🗑️':'⌫','🔍':'⌕','📊':'▥','🏠':'⌂','📋':'▤','📦':'□','✂️':'✂','➕':'＋','📞':'☎'},
+ filled:{'💳':'▰','👥':'⬤⬤','🧵':'●','⚙️':'⚙','🖨️':'▣','💰':'◆','✓':'✔','📅':'▦','🗑️':'■','🔍':'●','📊':'▥','🏠':'⌂','📋':'▰','📦':'■','✂️':'✂','➕':'✚','📞':'☎'},
+ minimal:{'💳':'◇','👥':'♙','🧵':'○','⚙️':'·','🖨️':'▤','💰':'＄','✓':'✓','📅':'□','🗑️':'×','🔍':'⌕','📊':'⋯','🏠':'⌂','📋':'≡','📦':'□','✂️':'/','➕':'+','📞':'·'}
+};
+const keys=['💳','👥','🧵','⚙️','🖨️','💰','✓','📅','🗑️','🔍','📊','🏠','📋','📦','✂️','➕','📞'];
+const re=new RegExp(keys.join('|'),'gu');
+const slots='.folder-icon,.quick>span,.stat>span,.icon-slot,[data-app-icon],nav button .nav-icon,.action-icon';
+function render(){
+ const style=(db&&db.iconStyle)||'classic', map=maps[style]||maps.classic;
+ document.querySelectorAll(slots).forEach(el=>{
+  if(el.closest('.topbar'))return;
+  if(!el.dataset.kyIconOriginal)el.dataset.kyIconOriginal=el.textContent;
+  el.textContent=el.dataset.kyIconOriginal.replace(re,g=>map[g]||g);
+ });
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-icon-style]');if(b)setTimeout(render,0)});
+const mo=new MutationObserver(()=>{if(!window.__kyIconTick){window.__kyIconTick=true;requestAnimationFrame(()=>{window.__kyIconTick=false;render()})}});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{render();mo.observe(document.body,{childList:true,subtree:true})},{once:true});
+else {render();mo.observe(document.body,{childList:true,subtree:true})}
+})();
+"""
 (a/"app.js").write_text(j,encoding="utf-8")
 c+="""
 /* Complete themes and independent icon/layout controls */
@@ -68,7 +97,6 @@ c+="""
 body[class*="theme-"] .topbar,body[class*="theme-"] .welcome{background:linear-gradient(115deg,var(--top-start),var(--top-end))}
 body[class*="theme-"] nav button:hover,body[class*="theme-"] nav button.active{background:var(--accent-soft);color:var(--accent)}
 body[class*="theme-"] .primary{background:var(--accent)}body[class*="theme-"] .soft,body[class*="theme-"] .mini{background:var(--accent-soft);color:var(--accent)}
-.topbar{height:88px;padding-top:4px;padding-bottom:4px}.top-date{font-size:12px;line-height:1.8;text-align:center;white-space:normal;max-width:260px;font-weight:800}
 .theme-palette,.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .theme-choice,.choice-card{display:flex;align-items:center;gap:10px;min-height:66px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:right;cursor:pointer}
 .theme-choice i{display:block;width:32px;height:32px;flex:0 0 32px;border-radius:11px;background:var(--swatch);box-shadow:inset 0 0 0 2px #ffffff55}
@@ -84,7 +112,7 @@ body[class*="theme-"] .primary{background:var(--accent)}body[class*="theme-"] .s
 .layout-compact main{padding-top:16px}.layout-compact .item-card,.layout-compact .panel,.layout-compact .quick,.layout-compact .stat{padding:11px;border-radius:11px}.layout-compact .stack{gap:7px}.layout-compact .quick-grid,.layout-compact .stats{gap:8px}
 .layout-spacious main{padding-top:32px}.layout-spacious .item-card,.layout-spacious .panel,.layout-spacious .quick,.layout-spacious .stat{padding:23px;border-radius:21px}.layout-spacious .stack{gap:16px}.layout-spacious .quick-grid,.layout-spacious .stats{gap:16px}
 .dark{--bg:#0d1420;--surface:#172233;--ink:#edf1f6;--muted:#9ca8b8;--line:#29364a;--accent:#8db8f2;--accent-soft:#26384f;--navy:#244b7a;--gold:#8db8f2;--gold2:#26384f;--shadow:0 12px 35px #0005}.dark input,.dark select,.dark textarea{background:#111b2a;color:var(--ink)}
-@media(max-width:700px){.topbar{height:84px;padding:4px 10px;gap:5px}.top-date{font-size:10px;max-width:145px;padding:0 3px;line-height:1.65}.theme-choice{min-height:58px;padding:8px}.theme-choice.selected{padding:7px}.theme-choice i{width:27px;height:27px;flex-basis:27px}.choice-card{min-height:94px}.layout-spacious .item-card,.layout-spacious .panel,.layout-spacious .quick,.layout-spacious .stat{padding:17px}}
+@media(max-width:700px){.theme-choice{min-height:58px;padding:8px}.theme-choice.selected{padding:7px}.theme-choice i{width:27px;height:27px;flex-basis:27px}.choice-card{min-height:94px}.layout-spacious .item-card,.layout-spacious .panel,.layout-spacious .quick,.layout-spacious .stat{padding:17px}}
 """
 (a/"style.css").write_text(c,encoding="utf-8")
 print("Applied 8 themes, separate icon/layout controls, and Afghan Solar Hijri date.")
