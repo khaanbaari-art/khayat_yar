@@ -98,20 +98,7 @@ css = r"""
 .ky-layout-comfortable main{padding:18px!important}
 .ky-layout-comfortable .quick-grid,.ky-layout-comfortable .stats,.ky-layout-comfortable .grid,.ky-layout-comfortable .cards-grid{gap:12px!important}
 .ky-layout-comfortable .quick,.ky-layout-comfortable .stat,.ky-layout-comfortable .item-card,.ky-layout-comfortable .panel,.ky-layout-comfortable .customer-card,.ky-layout-comfortable .order-card{padding:16px!important;border-radius:17px!important}
-.topbar{min-height:104px!important;height:auto!important;padding:13px 16px!important;gap:12px!important;align-items:center!important}
-.topbar .brand,.topbar .brand *{font-size:inherit}
-.topbar .brand b,.topbar .brand strong,.topbar .brand-title{font-size:20px!important;line-height:1.55!important;font-weight:900!important}
-.topbar .brand small,.topbar .brand span{font-size:13px!important;line-height:1.6!important}
-.topbar #todayDate,.topbar .top-date{font-size:13px!important;line-height:1.9!important;font-weight:800!important;max-width:290px!important}
-.topbar button,.topbar .icon-btn{min-width:52px!important;min-height:52px!important;font-size:23px!important;border-radius:16px!important}
-.topbar .logo,.topbar .home-logo{width:52px!important;height:52px!important}
 @media(max-width:700px){
- .topbar{min-height:112px!important;padding:12px 10px!important;gap:7px!important}
- .topbar .brand b,.topbar .brand strong,.topbar .brand-title{font-size:18px!important}
- .topbar .brand small,.topbar .brand span{font-size:11px!important}
- .topbar #todayDate,.topbar .top-date{font-size:11px!important;max-width:145px!important;line-height:1.75!important}
- .topbar button,.topbar .icon-btn{min-width:45px!important;min-height:48px!important;font-size:21px!important}
- .topbar .logo,.topbar .home-logo{width:46px!important;height:46px!important}
  .ky-layout-compact main{padding:10px!important}
  .ky-layout-spacious main{padding:18px!important}
  .ky-layout-spacious .quick,.ky-layout-spacious .stat,.ky-layout-spacious .item-card,.ky-layout-spacious .panel{padding:16px!important}
