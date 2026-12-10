@@ -3,7 +3,7 @@
  const pageStack=[];
  let currentPage=document.querySelector('.page.active')?.id||'home';
  window.go=function(page){
-  if(page!==currentPage){pageStack.push(currentPage);currentPage=page;}
+  if(page!==currentPage){pageStack.push(currentPage);currentPage=page;if(page==='settings'){settingsStack.length=0;currentSettings='home';}}
   originalGo(page);
  };
  const originalShow=window.showSettings;
