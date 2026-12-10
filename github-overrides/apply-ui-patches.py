@@ -32,7 +32,7 @@ appjs.write_text(js, encoding="utf-8")
 # Add navigation history and the JS entry point used by Android Back.
 nav = Path("github-overrides/navigation.js").read_text(encoding="utf-8")
 with appjs.open("a", encoding="utf-8") as f:
-    f.write("\\n\\n" + nav + "\\n")
+    f.write("\n\n" + nav + "\n")
 
 # Header spacing, larger logo, larger total-debt number and full-page settings.
 styles = """
@@ -47,7 +47,7 @@ styles = """
 @media(max-width:700px){.topbar{height:80px;padding-top:8px}.logo{width:44px;height:44px}.home-logo{width:72px;height:72px}}
 """
 with css.open("a", encoding="utf-8") as f:
-    f.write("\\n" + styles + "\\n")
+    f.write("\n" + styles + "\n")
 
 # Android back button delegates to the app's page/settings history.
 src = java.read_text(encoding="utf-8")
@@ -60,7 +60,7 @@ src = src.replace(old_back, new_back, 1)
 
 # Replace the text-only printer bridge with logo-capable ESC/POS raster printing.
 start = src.find("@JavascriptInterface public void printText(String text){")
-end_marker = "\\n }\\n @Override public void onRequestPermissionsResult"
+end_marker = "\n }\n @Override public void onRequestPermissionsResult"
 end = src.find(end_marker, start)
 if start < 0 or end < 0:
     raise SystemExit("Could not locate the Bluetooth print bridge boundary.")
