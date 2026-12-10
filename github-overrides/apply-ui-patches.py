@@ -45,6 +45,14 @@ styles = """
 with css.open("a", encoding="utf-8") as f:
     f.write("\n" + styles + "\n")
 
+# Improve readability of debtor names and customer measurement fields.
+styles += """
+#debtList .item-card h3{font-size:23px!important;font-weight:900!important;line-height:1.45;color:var(--ink)}
+#measureFields label{font-size:13px!important;font-weight:800;line-height:1.5}
+#measureFields .measure-input{font-size:15px!important;font-weight:700;min-height:46px;padding:12px 13px}
+@media(max-width:700px){#debtList .item-card h3{font-size:22px!important}#measureFields label{font-size:13px!important}#measureFields .measure-input{font-size:15px!important}}
+"""
+
 # Android back button delegates to the app's page/settings history.
 src = java.read_text(encoding="utf-8")
 src = src.replace("import java.io.*;", "import java.io.*; import android.graphics.Bitmap; import android.graphics.BitmapFactory; import android.util.Base64;")
