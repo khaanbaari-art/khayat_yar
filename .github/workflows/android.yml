@@ -42,6 +42,9 @@ jobs:
       - name: Apply complete themes, icon styles, layouts and Afghan Jalali date
         run: python3 github-overrides/apply-personalization.py
 
+      - name: Apply real app-wide icon and layout behavior and larger header
+        run: python3 github-overrides/apply-real-appearance.py
+
       - name: Repair HTML file boundary
         run: |
           python3 - <<'PY'
