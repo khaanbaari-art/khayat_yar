@@ -21,6 +21,21 @@ jobs:
       - name: Extract V5 source archive
         run: unzip -o KhiyatYar_V5_Bluetooth_Printer.zip -d .
 
+      - name: Apply separate customer and tailor receipt templates
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          app = Path("app/src/main/assets/tailoryaar/app.js")
+          replacement = Path("github-overrides/printReceipt.js").read_text(encoding="utf-8").strip()
+          source = app.read_text(encoding="utf-8")
+          start = source.find("window.printReceipt=")
+          end = source.find("\nfunction totalDebt()", start)
+          if start < 0 or end < 0:
+              raise SystemExit("Could not locate the receipt function boundaries in app.js")
+          app.write_text(source[:start] + replacement + source[end:], encoding="utf-8")
+          print("Applied separate customer and tailor receipt templates.")
+          PY
+
       - name: Repair HTML file boundary
         run: |
           python3 - <<'PY'
