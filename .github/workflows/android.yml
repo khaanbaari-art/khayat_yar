@@ -39,6 +39,9 @@ jobs:
       - name: Apply V5 UI, Android Back and printer improvements
         run: python3 github-overrides/apply-ui-patches.py
 
+      - name: Apply complete themes, icon styles, layouts and Afghan Jalali date
+        run: python3 github-overrides/apply-personalization.py
+
       - name: Repair HTML file boundary
         run: |
           python3 - <<'PY'
