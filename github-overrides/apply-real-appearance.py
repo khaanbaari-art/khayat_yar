@@ -103,8 +103,27 @@ css = r"""
  .ky-layout-spacious main{padding:18px!important}
  .ky-layout-spacious .quick,.ky-layout-spacious .stat,.ky-layout-spacious .item-card,.ky-layout-spacious .panel{padding:16px!important}
 }
+
+/* Small readability polish for the approved top bar; preserve its overall layout and color */
+.topbar{min-height:88px!important;padding-top:9px!important;padding-bottom:9px!important}
+.topbar .brand,.topbar .brand-title,.topbar strong{font-size:clamp(17px,4.2vw,20px)!important;font-weight:850!important;line-height:1.55!important}
+.topbar .top-date,#todayDate,.topbar time{font-size:clamp(11px,3vw,13px)!important;font-weight:750!important;line-height:1.8!important;letter-spacing:0!important}
+.topbar button,.topbar .icon-btn{min-width:46px;min-height:46px;font-size:21px!important;transition:transform .18s ease,background .18s ease}
+.topbar button:active,.topbar .icon-btn:active{transform:scale(.96)}
+/* Gentle motion for the home dashboard's shortcut and statistic icons only */
+.quick>span,.stat>span{display:inline-flex;align-items:center;justify-content:center;transform-origin:50% 70%;animation:ky-home-icon-float 3.4s ease-in-out infinite}
+.quick:nth-child(2)>span,.stat:nth-child(2)>span{animation-delay:.35s}
+.quick:nth-child(3)>span,.stat:nth-child(3)>span{animation-delay:.7s}
+.quick:nth-child(4)>span,.stat:nth-child(4)>span{animation-delay:1.05s}
+.quick:active>span,.stat:active>span{animation:ky-home-icon-tap .32s ease-out}
+.quick,.stat{transition:transform .2s ease,box-shadow .2s ease}
+.quick:active,.stat:active{transform:translateY(-2px)}
+@keyframes ky-home-icon-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes ky-home-icon-tap{0%{transform:scale(1)}45%{transform:scale(1.16) rotate(-7deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.quick>span,.stat>span{animation:none!important}.quick,.stat,.topbar button{transition:none!important}}
+
 """
 oldcss=css_path.read_text(encoding="utf-8")
 if "Real app-wide icon family and layout changes" not in oldcss:
     css_path.write_text(oldcss+"\n"+css+"\n",encoding="utf-8")
-print("Added runtime icon replacement, delegated selection persistence, full-page layout variants and larger readable header.")
+print("Added app-wide icon styles, independent layouts, readable header polish and subtle home icon motion.")
