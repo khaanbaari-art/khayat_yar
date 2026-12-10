@@ -83,6 +83,7 @@ jobs:
               raise SystemExit("AndroidManifest.xml has no application element")
           app.set(android + "icon", "@mipmap/ic_launcher")
           app.set(android + "roundIcon", "@mipmap/ic_launcher")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           print("Applied the exact supplied KhiyatYar icon to Android launcher resources.")
           PY
