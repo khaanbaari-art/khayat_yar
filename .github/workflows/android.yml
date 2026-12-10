@@ -36,6 +36,9 @@ jobs:
           print("Applied separate customer and tailor receipt templates.")
           PY
 
+      - name: Apply V5 UI, Android Back and printer improvements
+        run: python3 github-overrides/apply-ui-patches.py
+
       - name: Repair HTML file boundary
         run: |
           python3 - <<'PY'
