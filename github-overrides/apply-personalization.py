@@ -25,6 +25,7 @@ ui='''<div class="settings-detail" id="settingsTheme" hidden>
 <button class="choice-card" data-icon-style="classic"><span class="choice-symbol">✂️　👥　⚙️</span><b>کلاسیک</b><small>نمادهای رنگی و آشنا</small></button>
 <button class="choice-card" data-icon-style="outline"><span class="choice-symbol">◯　◇　⌘</span><b>خطی</b><small>ساده و ظریف</small></button>
 <button class="choice-card" data-icon-style="rounded"><span class="choice-symbol">●　▣　⬟</span><b>گرد و نرم</b><small>زمینه‌های گرد برای نمادها</small></button>
+<button class="choice-card" data-icon-style="filled"><span class="choice-symbol">⬤　▰　◆</span><b>توپر</b><small>نمادهای پر و برجسته</small></button>
 <button class="choice-card" data-icon-style="minimal"><span class="choice-symbol">⌂　＋　⋯</span><b>مینیمال</b><small>نمادهای خلوت و کم‌جزئیات</small></button></div>
 <h3 class="choice-heading">چیدمان صفحات</h3><div class="choice-grid">
 <button class="choice-card" data-layout-style="comfortable"><span class="layout-preview"><i></i><i></i><i></i></span><b>استاندارد</b><small>فاصله‌های متعادل</small></button>
