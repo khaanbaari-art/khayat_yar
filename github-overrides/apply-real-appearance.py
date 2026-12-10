@@ -21,7 +21,7 @@ runtime = r"""
    if(el.closest('.theme-palette,.choice-grid,.choice-symbol,.layout-preview')) return;
    if(!el.querySelectorAll) return;
    const nodes=[];const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
-   while(walker.nextNode()){const n=walker.currentNode;if(emojiRE.test(n.nodeValue)){emojiRE.lastIndex=0;nodes.push(n)}}
+   while(walker.nextNode()){const n=walker.currentNode;emojiRE.lastIndex=0;if(emojiRE.test(n.nodeValue)){emojiRE.lastIndex=0;nodes.push(n)}}
    nodes.forEach(n=>{
     if(!n.__kyOriginal)n.__kyOriginal=n.nodeValue;
     if(style==='classic'){n.nodeValue=n.__kyOriginal;return;}
@@ -84,14 +84,14 @@ css = r"""
 .ky-icons-outline button,.ky-icons-filled button,.ky-icons-rounded button,.ky-icons-minimal button{transition:background .18s,border-color .18s,color .18s}
 .ky-icons-outline .quick,.ky-icons-filled .quick,.ky-icons-rounded .quick,.ky-icons-minimal .quick{border:1px solid var(--line)}
 .ky-layout-compact main{padding:12px!important}
-.ky-layout-compact .quick-grid,.ky-layout-compact .stats,.ky-layout-compact .grid,.ky-layout-compact .cards-grid{gap:8px!important}
-.ky-layout-compact .quick,.ky-layout-compact .stat,.ky-layout-compact .item-card,.ky-layout-compact .panel,.ky-layout-compact .customer-card,.ky-layout-compact .order-card{padding:10px!important;border-radius:12px!important}
+.ky-layout-compact .quick-grid,.ky-layout-compact .stats,.ky-layout-compact .grid,.ky-layout-compact .cards-grid,.ky-layout-compact [class*="grid"]{gap:8px!important}
+.ky-layout-compact .quick,.ky-layout-compact .stat,.ky-layout-compact .item-card,.ky-layout-compact .panel,.ky-layout-compact .customer-card,.ky-layout-compact .order-card,.ky-layout-compact [class*="card"]{padding:10px!important;border-radius:12px!important}
 .ky-layout-compact h2,.ky-layout-compact .section-title{font-size:17px!important}
 .ky-layout-compact .quick b,.ky-layout-compact .item-card h3{font-size:14px!important}
 .ky-layout-compact .quick small,.ky-layout-compact .item-card small{font-size:11px!important}
 .ky-layout-spacious main{padding:26px!important}
-.ky-layout-spacious .quick-grid,.ky-layout-spacious .stats,.ky-layout-spacious .grid,.ky-layout-spacious .cards-grid{gap:17px!important}
-.ky-layout-spacious .quick,.ky-layout-spacious .stat,.ky-layout-spacious .item-card,.ky-layout-spacious .panel,.ky-layout-spacious .customer-card,.ky-layout-spacious .order-card{padding:22px!important;border-radius:21px!important}
+.ky-layout-spacious .quick-grid,.ky-layout-spacious .stats,.ky-layout-spacious .grid,.ky-layout-spacious .cards-grid,.ky-layout-spacious [class*="grid"]{gap:17px!important}
+.ky-layout-spacious .quick,.ky-layout-spacious .stat,.ky-layout-spacious .item-card,.ky-layout-spacious .panel,.ky-layout-spacious .customer-card,.ky-layout-spacious .order-card,.ky-layout-spacious [class*="card"]{padding:22px!important;border-radius:21px!important}
 .ky-layout-spacious h2,.ky-layout-spacious .section-title{font-size:21px!important}
 .ky-layout-spacious .quick b,.ky-layout-spacious .item-card h3{font-size:17px!important}
 .ky-layout-spacious .quick small,.ky-layout-spacious .item-card small{font-size:13px!important}
