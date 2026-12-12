@@ -21,36 +21,6 @@ jobs:
       - name: Extract V5 source archive
         run: unzip -o KhiyatYar_V5_Bluetooth_Printer.zip -d .
 
-      - name: Inspect account, backup UI and WebView settings
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          root=Path('app/src/main')
-          js=(root/'assets/tailoryaar/app.js').read_text(encoding='utf-8')
-          print('=== APP ACCOUNT AND LOCAL DATA LOGIC ===')
-          for term in ['let db','const db','var db','saveLocal','function login','loginBtn','currentUser','manager','exportData','importDataBtn']:
-              pos=0; count=0
-              while count<3:
-                  i=js.find(term,pos)
-                  if i<0: break
-                  a=max(0,i-400); b=min(len(js),i+950)
-                  chunk=js[a:b]
-                  chunk=re.sub(r'https://[a-z0-9-]+\\.supabase\\.co','<SUPABASE_URL>',chunk,flags=re.I)
-                  chunk=re.sub(r'(eyJ[a-zA-Z0-9_.-]{30,}|sb_(?:publishable|secret)_[A-Za-z0-9_-]{15,})','<REDACTED_KEY>',chunk)
-                  print(f'[{term} @ {i}] {chunk!r}')
-                  pos=i+len(term);count+=1
-          html=(root/'assets/tailoryaar/index.html').read_text(encoding='utf-8')
-          print('=== BACKUP SETTINGS HTML ===')
-          i=html.find('id="settingsBackup"')
-          print(html[max(0,i-300):i+2400] if i>=0 else 'settingsBackup not found')
-          print('=== LOGIN HTML ===')
-          for term in ['loginScreen','loginForm','usernameInput','passwordInput']:
-              i=html.find(term)
-              if i>=0: print(f'[{term}] {html[max(0,i-250):i+800]}')
-          print('=== MANIFEST ===')
-          print((root/'AndroidManifest.xml').read_text(encoding='utf-8'))
-          PY
       - name: Apply separate customer and tailor receipt templates
         run: |
           python3 - <<'PY'
