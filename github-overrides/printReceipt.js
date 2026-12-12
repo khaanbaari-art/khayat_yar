@@ -8,7 +8,8 @@ window.printReceipt=(id,type)=>{
   name:['shopname','businessname','storename','tailorname','نامخیاطی','نامفروشگاه','نام'],
   address:['shopaddress','businessaddress','storeaddress','address','آدرس','نشانی'],
   phone:['shopphone','businessphone','storephone','phone','mobile','contact','شمارهتماس','تلفن'],
-  logo:['shoplogo','businesslogo','storelogo','logo','logourl','تصویرلوگو','لوگو']
+  logo:['shoplogo','businesslogo','storelogo','logo','logourl','تصویرلوگو','لوگو'],
+  slogan:['slogan','tagline','shopSlogan','businessSlogan','شعار','شعارخیاطی']
  };
  const roots=[db.profile,db.settings,db.shop,db.business,db.store,o.snapshot?.shop].filter(Boolean);
  const parseMaybe=v=>{if(typeof v!=='string')return v;const s=v.trim();if((s.startsWith('{')&&s.endsWith('}'))||(s.startsWith('[')&&s.endsWith(']'))){try{return JSON.parse(s)}catch(e){}}return v;};
