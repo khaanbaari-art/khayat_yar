@@ -26,7 +26,8 @@ window.printReceipt=(id,type)=>{
  const details=[
   'جزئیات سفارش',
   'شماره سفارش: '+(pick(o,['no','orderNo','number'])||'—'),
-  'توضیحات: '+(pick(o,['notes','description'])||pick(c,['notes','description'])||'—')
+  'توضیحات: '+(pick(o,['notes','description'])||pick(c,['notes','description'])||'—'),
+  'تاریخ تحویل: '+deliveryDate
  ];
  let lines;
  if(tailor){
