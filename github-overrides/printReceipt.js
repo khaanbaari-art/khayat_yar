@@ -62,9 +62,9 @@ window.printReceipt=(id,type)=>{
     if(!tailor&&i===0){ctx.font='bold 23px Tahoma, Arial, sans-serif';}
     else if(!tailor&&line==='جزئیات سفارش'){ctx.font='bold 22px Tahoma, Arial, sans-serif';}
     else ctx.font='21px Tahoma, Arial, sans-serif';
-    ctx.fillText(line,width-pad,y,{direction:'rtl'});y+=lineHeight;
+    ctx.fillText(line,width-pad,y);y+=lineHeight;
    });
-   const send=()=>{try{AndroidTailor.printReceipt(canvas.toDataURL('image/png'),'');}catch(e){toast('خطا در آماده‌سازی چاپ فارسی');}};
+   const send=()=>{try{const imageData=canvas.toDataURL('image/png');if(!imageData||imageData.length<100){toast('تصویر رسید ساخته نشد');return;}AndroidTailor.printReceipt(imageData,'');}catch(e){toast('خطا در آماده‌سازی چاپ فارسی: '+(e&&e.message?e.message:''));}};
    if(hasLogo){const img=new Image();img.onload=()=>{const maxW=150,maxH=120,scale=Math.min(maxW/img.width,maxH/img.height,1),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(width-w)/2,12,w,h);send();};img.onerror=send;img.src=logo;}
    else send();
   };
