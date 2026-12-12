@@ -30,7 +30,7 @@ window.printReceipt=(id,type)=>{
  const logoValue=find('logo');
  const slogan=find('slogan')||'ظرافت در دوخت زیبایی در پوشش';
  const logo=typeof logoValue==='object'?(logoValue.dataUrl||logoValue.url||logoValue.src||''):logoValue;
- const shopName=find('name')||'خیاطی';
+ const shopName=String((db.profile&&db.profile.name)||find('name')||'خیاطی').trim()||'خیاطی';
  const shopAddress=find('address');
  const shopPhone=find('phone');
  const pick=(obj,keys)=>{for(const k of keys){const v=obj?.[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';};
