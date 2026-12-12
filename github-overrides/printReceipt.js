@@ -27,6 +27,7 @@ window.printReceipt=(id,type)=>{
   roots.forEach(r=>walk(r));return found;
  };
  const logoValue=find('logo');
+ const slogan=find('slogan')||'ظرافت در دوخت زیبایی در پوشش';
  const logo=typeof logoValue==='object'?(logoValue.dataUrl||logoValue.url||logoValue.src||''):logoValue;
  const shopName=find('name')||'خیاطی';
  const shopAddress=find('address');
@@ -45,8 +46,9 @@ window.printReceipt=(id,type)=>{
  const advance=pick(o,['advance','paid','prepayment']);
  const balance=pick(o,['balance','remaining','due']);
  const details=['شماره سفارش: '+(pick(o,['no','orderNo','number'])||'—'),'توضیحات: '+(pick(o,['notes','description'])||pick(c,['notes','description'])||'—'),'تاریخ تحویل: '+deliveryDate];
+ const measurementRows=measurements;
  const lines=tailor
-  ? ['نام مشتری: '+customerName,'تماس مشتری: '+customerPhone,'مدل‌های لباس',...models.map(([k,v])=>(modelNames[k]||k)+': '+v),'اندازه‌ها',...measurements.map(([k,v])=>k+': '+v),'تاریخ تحویل: '+deliveryDate]
+  ? ['نام مشتری: '+customerName,'تماس مشتری: '+customerPhone,'مدل‌های لباس',...models.map(([k,v])=>(modelNames[k]||k)+': '+v),'اندازه‌ها','تاریخ تحویل: '+deliveryDate]
   : [customerLabel,...details,'مبلغ کل: '+(total!==''?fmt(total):'—')+' افغانی','پیش‌پرداخت: '+(advance!==''?fmt(advance):'—')+' افغانی','باقی‌مانده: '+(balance!==''?fmt(balance):'—')+' افغانی','آدرس خیاط: '+(shopAddress||'ثبت نشده'),'شماره تماس خیاط: '+(shopPhone||'ثبت نشده')];
  const htmlEscape=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  if(window.AndroidTailor&&AndroidTailor.printReceipt){
@@ -59,7 +61,7 @@ window.printReceipt=(id,type)=>{
     words.forEach(word=>{const next=current?current+' '+word:word;if(ctx.measureText(next).width>width-pad*2&&current){wrapped.push(current);current=word;}else current=next;});
     wrapped.push(current);
    });
-   const hasLogo=!!(!tailor&&logo),top=hasLogo?158:28;
+   const hasLogo=!!(!tailor&&logo),top=hasLogo?190:28;
    const separators=tailor?2:4;
    canvas.width=width;canvas.height=top+wrapped.length*lineHeight+separators*20+34;
    ctx.fillStyle='#fff';ctx.fillRect(0,0,width,canvas.height);
@@ -72,8 +74,10 @@ window.printReceipt=(id,type)=>{
     ctx.fillText(line,width-pad,y);y+=lineHeight;
     if(!tailor&&(/تاریخ تحویل|باقی‌مانده/.test(line))){ctx.fillRect(pad,y+3,width-pad*2,1);y+=15;}
    });
+   if(tailor&&measurementRows.length){y+=2;ctx.font='23px Tahoma, Arial, sans-serif';measurementRows.forEach(([label,value])=>{ctx.textAlign='right';ctx.fillText(String(modelNames[label]||label)+':',width-pad,y);ctx.textAlign='left';ctx.fillText(String(value),pad,y);y+=lineHeight;});}
+   if(!tailor&&slogan){y+=18;ctx.textAlign='center';ctx.font='italic 20px Tahoma, Arial, sans-serif';ctx.fillText(String(slogan),width/2,y);}
    const send=()=>{try{const imageData=canvas.toDataURL('image/png');if(!imageData||imageData.length<100){toast('تصویر رسید ساخته نشد');return;}AndroidTailor.printReceipt(imageData,'');}catch(e){toast('خطا در چاپ رسید: '+(e&&e.message?e.message:''));}};
-   if(hasLogo){const img=new Image();img.onload=()=>{const maxW=142,maxH=112,scale=Math.min(maxW/img.width,maxH/img.height,1),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(width-w)/2,12,w,h);ctx.fillStyle='#000';ctx.textAlign='center';ctx.font='bold 23px Tahoma, Arial, sans-serif';ctx.fillText(shopName,width/2,top-34);send();};img.onerror=()=>{ctx.textAlign='center';ctx.font='bold 23px Tahoma, Arial, sans-serif';ctx.fillText(shopName,width/2,16);send();};img.src=logo;}
+   if(hasLogo){const img=new Image();img.onload=()=>{const maxW=180,maxH=138,scale=Math.min(maxW/img.width,maxH/img.height,1),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(width-w)/2,12,w,h);ctx.fillStyle='#000';ctx.textAlign='center';ctx.font='bold 23px Tahoma, Arial, sans-serif';ctx.fillText(shopName,width/2,top-34);send();};img.onerror=()=>{ctx.textAlign='center';ctx.font='bold 23px Tahoma, Arial, sans-serif';ctx.fillText(shopName,width/2,16);send();};img.src=logo;}
    else if(!tailor){ctx.textAlign='center';ctx.font='bold 23px Tahoma, Arial, sans-serif';ctx.fillText(shopName,width/2,12);send();}
    else send();
   };
