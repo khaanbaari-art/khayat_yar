@@ -63,7 +63,7 @@ window.printReceipt=(id,type)=>{
    });
    const hasLogo=!!(!tailor&&logo),top=hasLogo?190:28;
    const separators=tailor?2:4;
-   canvas.width=width;canvas.height=top+wrapped.length*lineHeight+separators*20+34;
+   canvas.width=width;canvas.height=top+wrapped.length*lineHeight+(tailor?measurementRows.length*lineHeight:0)+(!tailor&&slogan?lineHeight+18:0)+separators*20+48;
    ctx.fillStyle='#fff';ctx.fillRect(0,0,width,canvas.height);
    ctx.fillStyle='#000';ctx.textAlign='right';ctx.textBaseline='top';ctx.direction='rtl';
    let y=top;
