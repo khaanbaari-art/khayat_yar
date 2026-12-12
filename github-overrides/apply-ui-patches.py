@@ -90,3 +90,28 @@ printer = """@JavascriptInterface public void printText(String text){sendPrint("
 src = src[:start] + printer + src[end:]
 java.write_text(src, encoding="utf-8")
 print("Applied header, icon, Android Back, printer logo, debt amount and full-page settings patches.")
+
+
+# Add a user-editable shop slogan to the profile settings and persist it with profile data.
+slogan_ui = r"""
+(function(){
+ function addSloganField(){
+  const address=document.getElementById('shopAddressInput');
+  if(!address||document.getElementById('shopSloganInput'))return;
+  const field=document.createElement('label');
+  field.id='shopSloganField';
+  field.style.cssText='display:block;margin-top:12px';
+  field.innerHTML='<span>شعار خیاطی</span><input id="shopSloganInput" type="text" maxlength="100" placeholder="ظرافت در دوخت زیبایی در پوشش">';
+  address.parentElement.insertAdjacentElement('afterend',field);
+  const input=document.getElementById('shopSloganInput');
+  input.value=(db.profile&&db.profile.slogan)||'ظرافت در دوخت زیبایی در پوشش';
+  input.addEventListener('input',()=>{db.profile=db.profile||{};db.profile.slogan=input.value;});
+  const saveButtons=[...document.querySelectorAll('button')].filter(b=>/ذخیره/.test(b.textContent||''));
+  saveButtons.forEach(b=>b.addEventListener('click',()=>{db.profile=db.profile||{};db.profile.slogan=input.value;saveLocal();},true));
+ }
+ addSloganField();
+ new MutationObserver(addSloganField).observe(document.body,{childList:true,subtree:true});
+})();
+"""
+with appjs.open("a", encoding="utf-8") as f:
+    f.write("\n\n" + slogan_ui + "\n")
