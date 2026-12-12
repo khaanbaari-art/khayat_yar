@@ -1,45 +1,79 @@
 window.printReceipt=(id,type)=>{
  const o=db.orders.find(x=>x.id===id);if(!o)return toast('سفارش پیدا نشد');
- const c=o.snapshot?.customer||db.customers.find(x=>x.id===o.customerId)||{measurements:{},models:{}};
- const p=o.snapshot?.shop||db.profile||{};
- const tailor=type==='tailor', logo=p.logo||'';
- const clean=obj=>Object.entries(obj||{}).filter(([k,v])=>String(v??'').trim()!=='');
- const modelNames={sleeve:'مدل آستین',collar:'مدل یقه',pocket:'مدل جیب',skirt:'مدل دامن'};
- const customerName=c.name||o.customerName||'—';
- const customerPhone=c.phone||o.customerPhone||'—';
- const customerLabel=String(customerName).startsWith('محترم')?customerName:'محترم '+customerName;
- const measurementLines=clean(c.measurements).map(([k,v])=>k+': '+v).join('\n')||'ثبت نشده';
- const modelLines=clean(c.models).map(([k,v])=>(modelNames[k]||k)+': '+v).join('\n')||'ثبت نشده';
- const deliveryDate=o.delivery?jalaliDate(o.delivery):'ثبت نشده';
- let plain;
+ const liveCustomer=db.customers.find(x=>x.id===o.customerId)||{};
+ const c={...liveCustomer,...(o.snapshot?.customer||{})};
+ const p={...(db.profile||{}),...(o.snapshot?.shop||{})};
+ const tailor=type==='tailor';
+ const pick=(obj,keys)=>{for(const k of keys){const v=obj?.[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';};
+ const logo=pick(p,['logo','logoUrl','shopLogo','image','photo']);
+ const shopName=pick(p,['name','shopName','title','businessName'])||'خیاطی';
+ const shopAddress=pick(p,['address','shopAddress','location','shopLocation']);
+ const shopPhone=pick(p,['phone','shopPhone','mobile','contact','phoneNumber']);
+ const clean=obj=>Object.entries(obj||{}).filter(([k,v])=>v!==undefined&&v!==null&&String(v).trim()!=='');
+ const modelNames={sleeve:'مدل آستین',collar:'مدل یقه',pocket:'مدل جیب',skirt:'مدل دامن',shirt:'مدل پیراهن',pants:'مدل پتلون',vest:'مدل واسکت',coat:'مدل کرتی',front:'مدل پیش',back:'مدل پشت'};
+ const customerName=pick(c,['name','customerName','fullName'])||pick(o,['customerName'])||'—';
+ const customerPhone=pick(c,['phone','mobile','phoneNumber','contact'])||pick(o,['customerPhone'])||'—';
+ const customerLabel=/^محترم\s/.test(String(customerName))?customerName:'محترم '+customerName;
+ const models=clean(c.models||c.modelDetails||o.models);
+ const measurements=clean(c.measurements||c.sizes||c.measurement);
+ const modelLines=models.map(([k,v])=>(modelNames[k]||k)+': '+v).join('\n')||'ثبت نشده';
+ const measurementLines=measurements.map(([k,v])=>k+': '+v).join('\n')||'ثبت نشده';
+ const delivery=pick(o,['delivery','deliveryDate','dueDate','pickupDate']);
+ const deliveryDate=delivery?(typeof jalaliDate==='function'?jalaliDate(delivery):String(delivery)):'ثبت نشده';
+ const total=pick(o,['price','total','totalPrice']);
+ const advance=pick(o,['advance','paid','prepayment']);
+ const balance=pick(o,['balance','remaining','due']);
+ const details=[
+  'جزئیات سفارش',
+  'شماره سفارش: '+(pick(o,['no','orderNo','number'])||'—'),
+  'مدل‌های لباس',modelLines,
+  'اندازه‌ها',measurementLines,
+  'توضیحات: '+(pick(o,['notes','description'])||pick(c,['notes','description'])||'—')
+ ];
+ let lines;
  if(tailor){
-  plain='نام مشتری: '+customerName+'\n'
-   +'تماس مشتری: '+customerPhone+'\n'
-   +'مدل‌های لباس\n'+modelLines+'\n'
-   +'اندازه‌ها\n'+measurementLines+'\n'
-   +'تاریخ تحویل: '+deliveryDate+'\n';
+  lines=['نام مشتری: '+customerName,'تماس مشتری: '+customerPhone,'مدل‌های لباس',modelLines,'اندازه‌ها',measurementLines,'تاریخ تحویل: '+deliveryDate];
  }else{
-  plain=(p.name||'خیاطی')+'\n'
-   +customerLabel+'\n'
-   +'جزئیات سفارش\n'
-   +'شماره سفارش: '+(o.no||'—')+'\n'
-   +'مدل‌های لباس\n'+modelLines+'\n'
-   +'اندازه‌ها\n'+measurementLines+'\n'
-   +'توضیحات: '+(o.notes||c.notes||'—')+'\n'
-   +'مبلغ کل: '+fmt(o.price)+' افغانی\n'
-   +'پیش‌پرداخت: '+fmt(o.advance)+' افغانی\n'
-   +'باقی‌مانده: '+fmt(o.balance)+' افغانی\n'
-   +'آدرس خیاط: '+(p.address||'')+'\n'
-   +'شماره تماس خیاط: '+(p.phone||'')+'\n';
+  lines=[shopName,customerLabel,...details,
+   'مبلغ کل: '+(total!==''?fmt(total):'—')+' افغانی',
+   'پیش‌پرداخت: '+(advance!==''?fmt(advance):'—')+' افغانی',
+   'باقی‌مانده: '+(balance!==''?fmt(balance):'—')+' افغانی',
+   'آدرس خیاط: '+(shopAddress||'ثبت نشده'),
+   'شماره تماس خیاط: '+(shopPhone||'ثبت نشده')];
  }
- if(window.AndroidTailor){
-  if(AndroidTailor.printReceipt){AndroidTailor.printReceipt(tailor?'':logo,plain);return;}
-  if(AndroidTailor.printText){AndroidTailor.printText(plain);return;}
+ const htmlEscape=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ if(window.AndroidTailor&&AndroidTailor.printReceipt){
+  const render=()=>{
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),width=384,pad=16,lineHeight=28;
+   ctx.font='22px Tahoma, Arial, sans-serif';
+   const wrapped=[];
+   lines.forEach(line=>{
+    const words=String(line).split(/\s+/);let current='';
+    words.forEach(word=>{const next=current?current+' '+word:word;if(ctx.measureText(next).width>width-pad*2&&current){wrapped.push(current);current=word;}else current=next;});
+    wrapped.push(current);
+   });
+   const hasLogo=!!(!tailor&&logo);
+   let top=hasLogo?150:20;
+   const height=top+wrapped.length*lineHeight+24;
+   canvas.width=width;canvas.height=height;
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+   ctx.fillStyle='#000';ctx.font='22px Tahoma, Arial, sans-serif';ctx.textAlign='right';ctx.textBaseline='top';ctx.direction='rtl';
+   let y=top;
+   wrapped.forEach((line,i)=>{
+    if(!tailor&&i===0){ctx.font='bold 23px Tahoma, Arial, sans-serif';}
+    else if(!tailor&&line==='جزئیات سفارش'){ctx.font='bold 22px Tahoma, Arial, sans-serif';}
+    else ctx.font='21px Tahoma, Arial, sans-serif';
+    ctx.fillText(line,width-pad,y,{direction:'rtl'});y+=lineHeight;
+   });
+   const send=()=>{try{AndroidTailor.printReceipt(canvas.toDataURL('image/png'),'');}catch(e){toast('خطا در آماده‌سازی چاپ فارسی');}};
+   if(hasLogo){const img=new Image();img.onload=()=>{const maxW=150,maxH=120,scale=Math.min(maxW/img.width,maxH/img.height,1),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(width-w)/2,12,w,h);send();};img.onerror=send;img.src=logo;}
+   else send();
+  };
+  render();return;
  }
  const body=tailor
-  ? '<p><b>نام مشتری:</b> '+esc(customerName)+'</p><p><b>تماس مشتری:</b> '+esc(customerPhone)+'</p><h3>مدل‌های لباس</h3>'+clean(c.models).map(([k,v])=>'<p>'+esc(modelNames[k]||k)+': '+esc(v)+'</p>').join('')+'<h3>اندازه‌ها</h3>'+clean(c.measurements).map(([k,v])=>'<p>'+esc(k)+': '+esc(v)+'</p>').join('')+'<p><b>تاریخ تحویل:</b> '+esc(deliveryDate)+'</p>'
-  : (logo?'<div style="text-align:center"><img src="'+logo+'" style="max-width:110px;max-height:110px;object-fit:contain"></div>':'')
-   +'<h3 style="text-align:center">'+esc(customerLabel)+'</h3><hr><b>جزئیات سفارش</b><p>شماره سفارش: '+esc(o.no||'—')+'</p><h4>مدل‌های لباس</h4>'+clean(c.models).map(([k,v])=>'<p>'+esc(modelNames[k]||k)+': '+esc(v)+'</p>').join('')+'<h4>اندازه‌ها</h4>'+clean(c.measurements).map(([k,v])=>'<p>'+esc(k)+': '+esc(v)+'</p>').join('')+'<p>توضیحات: '+esc(o.notes||c.notes||'—')+'</p><hr><p>مبلغ کل: '+fmt(o.price)+' افغانی</p><p>پیش‌پرداخت: '+fmt(o.advance)+' افغانی</p><b>باقی‌مانده: '+fmt(o.balance)+' افغانی</b><hr><p style="text-align:center">'+esc(p.address||'')+'<br>'+esc(p.phone||'')+'</p>';
+  ? '<p><b>نام مشتری:</b> '+htmlEscape(customerName)+'</p><p><b>تماس مشتری:</b> '+htmlEscape(customerPhone)+'</p><h3>مدل‌های لباس</h3>'+models.map(([k,v])=>'<p>'+htmlEscape(modelNames[k]||k)+': '+htmlEscape(v)+'</p>').join('')+'<h3>اندازه‌ها</h3>'+measurements.map(([k,v])=>'<p>'+htmlEscape(k)+': '+htmlEscape(v)+'</p>').join('')+'<p><b>تاریخ تحویل:</b> '+htmlEscape(deliveryDate)+'</p>'
+  : (!tailor&&logo?'<div style="text-align:center"><img src="'+htmlEscape(logo)+'" style="max-width:110px;max-height:110px;object-fit:contain"></div>':'')+'<h3>'+htmlEscape(customerLabel)+'</h3>'+lines.slice(2).map(x=>'<p>'+htmlEscape(x)+'</p>').join('');
  const w=window.open('','_blank');if(!w)return toast('اجازه بازکردن پنجره چاپ داده نشد');
- w.document.write('<!doctype html><html dir="rtl"><meta charset="utf-8"><title>چاپ سفارش</title><style>body{font-family:Tahoma,Arial;width:280px;margin:12px auto;font-size:13px;line-height:1.8}h3,h4{text-align:center}p{margin:5px 0}@media print{body{width:auto;margin:0}}</style><body>'+body+'<script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close();
+ w.document.write('<!doctype html><html dir="rtl"><meta charset="utf-8"><title>چاپ سفارش</title><style>body{font-family:Tahoma,Arial;width:280px;margin:12px auto;font-size:13px;line-height:1.8}h3{text-align:center}p{margin:5px 0}@media print{body{width:auto;margin:0}}</style><body>'+body+'<script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close();
 };
