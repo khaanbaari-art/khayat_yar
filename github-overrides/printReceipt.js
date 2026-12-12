@@ -26,8 +26,6 @@ window.printReceipt=(id,type)=>{
  const details=[
   'جزئیات سفارش',
   'شماره سفارش: '+(pick(o,['no','orderNo','number'])||'—'),
-  'مدل‌های لباس',modelLines,
-  'اندازه‌ها',measurementLines,
   'توضیحات: '+(pick(o,['notes','description'])||pick(c,['notes','description'])||'—')
  ];
  let lines;
