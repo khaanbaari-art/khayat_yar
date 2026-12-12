@@ -21,6 +21,43 @@ jobs:
       - name: Extract V5 source archive
         run: unzip -o KhiyatYar_V5_Bluetooth_Printer.zip -d .
 
+      - name: Inspect cloud backup and Android WebView settings
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path('app/src/main')
+          js=root/'assets/tailoryaar/app.js'
+          if js.exists():
+              s=js.read_text(encoding='utf-8')
+              print('=== APP.JS BACKUP REFERENCES ===')
+              terms=['backup','restore','supabase','user_id','userId','auth.uid']
+              seen=set()
+              for term in terms:
+                  pos=0; count=0
+                  while count<5:
+                      i=s.lower().find(term.lower(),pos)
+                      if i<0: break
+                      a=max(0,i-260); b=min(len(s),i+440)
+                      chunk=s[a:b]
+                      chunk=re.sub(r'https://[a-z0-9-]+\\.supabase\\.co','<SUPABASE_URL>',chunk,flags=re.I)
+                      chunk=re.sub(r'(eyJ[a-zA-Z0-9_.-]{30,}|sb_(?:publishable|secret)_[A-Za-z0-9_-]{15,})','<REDACTED_KEY>',chunk)
+                      key=(a,b)
+                      if key not in seen:
+                          print(f'[{term} @ {i}] {chunk!r}')
+                          seen.add(key)
+                      pos=i+len(term); count+=1
+          java=root/'java/com/omid/tailoryaar/MainActivity.java'
+          if java.exists():
+              print('=== MAIN ACTIVITY ===')
+              print(java.read_text(encoding='utf-8'))
+          html=root/'assets/tailoryaar/index.html'
+          if html.exists():
+              h=html.read_text(encoding='utf-8')
+              print('=== VIEWPORT / ZOOM META ===')
+              for m in re.finditer(r'<meta[^>]*(?:viewport|user-scalable|maximum-scale)[^>]*>',h,re.I): print(m.group(0))
+          PY
+
       - name: Apply separate customer and tailor receipt templates
         run: |
           python3 - <<'PY'
